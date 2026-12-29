@@ -6,10 +6,10 @@
 <title>블럭 일기</title>
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#ffd23f">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<meta name="theme-color" content="#dce9fc">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#11151e);--ink:light-dark(#1d2433,#f1f3f8);--band:light-dark(#ffd23f,#2c2917);--on:light-dark(#1d2433,#ffe58a);--field:light-dark(#fff,#11151e);--b:#1d2433}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a2b);--ink:light-dark(#16325c,#dbe7fa);--band:light-dark(#dce9fc,#182a45);--on:light-dark(#16325c,#dbe7fa);--field:light-dark(#fff,#0f1a2b);--key:light-dark(#2560b8,#8ab8f2);--kt:light-dark(#fff,#0d2547);--line:light-dark(#d3e2f7,#26406a);--cell:light-dark(#f6faff,#13223a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "IBM Plex Sans
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;min-height:44px;min-width:44px;padding:0 10px;border-radius:10px}
 input{height:44px;border:0;border-radius:10px;background:var(--field);color:var(--ink);padding:0 12px;width:100%}
-:focus-visible{outline:3px solid light-dark(#1d2433,#fff);outline-offset:2px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
 [hidden]{display:none!important}
 #app{height:100%;min-height:600px;display:flex;flex-direction:column}
 .in{width:100%;max-width:980px;margin:0 auto;padding:0 16px}
@@ -30,25 +30,28 @@ input{height:44px;border:0;border-radius:10px;background:var(--field);color:var(
 <style>
 header{background:var(--band);color:var(--on);padding:6px 0 10px}
 .top{display:flex;align-items:center;gap:2px}
-.top h1{margin:0;font:400 27px/1.05 Jua,sans-serif;flex:1;text-align:center}
+.top h1{margin:0;font-weight:600;font-size:22px;line-height:1.05;flex:1;text-align:center}
 .top h1 button{padding:0 6px;white-space:nowrap}
-.arr{font:400 28px/1 Jua,sans-serif}
+.tx2{font-size:15px;font-weight:600;padding:0 4px;flex:none}
+.arr{flex:none;font-weight:600;font-size:28px;line-height:1}
 .sub{display:flex;justify-content:center;gap:10px;font-size:14px;height:22px;margin-bottom:6px}
 .sub button{min-height:22px;min-width:0;padding:0;text-decoration:underline;font-weight:600}
 .row{display:flex;gap:8px;height:44px}
 .row+.row,.row+#tray{margin-top:8px}
-.solid{background:var(--on);color:var(--band);font-weight:600;flex:none}
-.line{box-shadow:inset 0 0 0 2px var(--on);font-weight:600;flex:none}
+.solid{background:var(--key);color:var(--kt);font-weight:600;flex:none}
+.line{box-shadow:inset 0 0 0 1.5px var(--key);font-weight:600;flex:none}
 #tray{display:flex;gap:8px;height:48px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:0 16px}
 #tray p{margin:0;font-size:15px}
-.blk{background:var(--c);color:var(--b);font:400 16px/1.15 Jua,sans-serif;box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #fff6;border-radius:9px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#tray .blk{flex:none;padding:0 14px 3px;touch-action:none;cursor:grab;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk{background:var(--c);color:var(--t);font-weight:600;font-size:16px;line-height:1.15;border-radius:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#tray .blk{flex:none;padding:0 14px;touch-action:none;cursor:grab;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <header><div class="in">
   <div class="top">
+    <button class="tx2" id="calb">달력</button>
     <button class="arr" id="prev" aria-label="전날">‹</button>
     <h1><button id="date" aria-label="달력 열기"></button></h1>
     <button class="arr" id="next" aria-label="다음 날">›</button>
+    <button class="tx2" id="setb">설정</button>
   </div>
   <div class="sub"><span id="sum"></span><span id="stat" role="status">불러오는 중</span><button id="retry" hidden>다시 저장</button><button id="today" hidden>오늘로</button></div>
   <div id="make">
@@ -66,38 +69,38 @@ header{background:var(--band);color:var(--on);padding:6px 0 10px}
 <style>
 #grid{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:8px;padding-bottom:14px;touch-action:none}
 .half{display:flex;flex-direction:column}
-.half h2{margin:0 0 4px 26px;font:400 16px/1.2 Jua,sans-serif}
+.half h2{margin:0 0 4px 26px;font-weight:600;font-size:16px;line-height:1.2}
 .day{flex:1;position:relative;margin-left:26px}
 .day>i{position:absolute;left:-26px;width:20px;text-align:right;font:400 13px/1 "IBM Plex Sans KR",sans-serif;transform:translateY(-1px)}
-.sky{position:absolute;inset:0;border-radius:10px;background:repeating-linear-gradient(#fff6 0 1px,#0000 1px calc(100%/12)),var(--g)}
-.am{--g:linear-gradient(#17233d,#2b436e 36%,#ee9d74 50%,#ffdca0 58%,#a9d8f5 72%,#8ccbf2)}
-.pm{--g:linear-gradient(#8ccbf2,#a9d8f5 38%,#ffd08a 48%,#ec845d 56%,#2b436e 70%,#17233d)}
-.sky .blk{position:absolute;left:3px;right:3px;min-height:0;padding:0;text-align:left;cursor:grab;touch-action:none}
+.sky{position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line);background:repeating-linear-gradient(var(--line) 0 1px,#0000 1px calc(100%/12)),var(--cell)}
+.mid{position:absolute;left:0;right:0;height:2px;background:var(--key);pointer-events:none}
+.mid span{position:absolute;right:6px;top:3px;font-size:13px;line-height:1.2;color:var(--key)}
+.sky .blk{border:1px solid var(--bg);position:absolute;left:3px;right:3px;min-height:0;padding:0;text-align:left;cursor:grab;touch-action:none}
 .blk .tx{position:absolute;inset:0;padding:3px 9px 4px;overflow:hidden;display:block}
 .blk small{display:block;font:400 13px/1.3 "IBM Plex Sans KR",sans-serif}
-.blk.on{outline:3px solid #fff;outline-offset:0;z-index:3;box-shadow:0 0 0 5px #1d2433,inset 0 -4px 0 #0003}
+.blk.on{outline:3px solid var(--bg);outline-offset:0;z-index:3;box-shadow:0 0 0 5px var(--key)}
 .h{position:absolute;width:56px;height:34px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;z-index:4}
-.h::before{content:"";width:34px;height:14px;border-radius:7px;background:#fff;border:3px solid #1d2433}
+.h::before{content:"";width:34px;height:14px;border-radius:7px;background:#fff;border:3px solid #2560b8}
 .h.s{top:-20px;right:2px}.h.e{bottom:-20px;left:2px}
 .cut-b{border-bottom-left-radius:0;border-bottom-right-radius:0}.cut-t{border-top-left-radius:0;border-top-right-radius:0}
-#now{position:absolute;left:0;right:0;height:3px;background:#ff2d2d;box-shadow:0 0 0 1px #fff;pointer-events:none;z-index:2}
-#tip{position:absolute;left:10px;right:10px;top:60%;margin:0;padding:10px 12px;background:#fff;color:#1d2433;border-radius:10px;font-size:15px;pointer-events:none}
+#now{position:absolute;left:-5px;right:0;height:3px;background:var(--ink);box-shadow:0 0 0 1px var(--bg);pointer-events:none}
+#tip{position:absolute;left:10px;right:10px;top:60%;margin:0;padding:10px 12px;background:var(--band);color:var(--on);border-radius:10px;font-size:15px;pointer-events:none}
 #ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;padding:8px 14px 10px;white-space:nowrap;max-width:260px}
 </style>
 <main id="grid" class="in">
-  <section class="half"><h2>오전</h2><div class="day" id="d0"><div class="sky am"></div></div></section>
-  <section class="half"><h2>오후</h2><div class="day" id="d1"><div class="sky pm"></div></div></section>
+  <section class="half"><h2></h2><div class="day" id="d0"><div class="sky"></div></div></section>
+  <section class="half"><h2></h2><div class="day" id="d1"><div class="sky"></div></div></section>
 </main>
 </div>
 <div id="ghost" class="blk" hidden></div>
 
 <style>
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;background:#1d2433;color:#fff;border-radius:12px;padding:4px 8px 4px 16px;width:max-content;max-width:calc(100vw - 32px);min-height:48px;box-shadow:0 0 0 2px #fff}
-#toast button{color:#ffd23f;font-weight:600;flex:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;background:#16325c;color:#fff;border-radius:12px;padding:4px 8px 4px 16px;width:max-content;max-width:calc(100vw - 32px);min-height:48px;box-shadow:0 0 0 2px #fff}
+#toast button{color:#a9cdfa;font-weight:600;flex:none}
 dialog{border:0;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100% - 24px);border-radius:16px;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}
 .dh{background:var(--band);color:var(--on);display:flex;align-items:center;padding:6px 8px}
-.dh b{flex:1;text-align:center;font:400 23px/1.1 Jua,sans-serif}
+.dh b{flex:1;text-align:center;font-weight:600;font-size:23px;line-height:1.1}
 .db{padding:12px}
 .db input{box-shadow:inset 0 0 0 2px var(--ink)}
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
@@ -105,8 +108,10 @@ dialog::backdrop{background:#0009}
 #cal button{padding:4px 0 0;min-width:0;height:74px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px}
 #cal button.on{background:var(--band);color:var(--on)}
 #cal .t{font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.mini{position:relative;width:70%;flex:1;margin-bottom:6px;border-radius:4px;overflow:hidden;background:light-dark(#e9ecf2,#232a39)}
+.mini{position:relative;width:70%;flex:1;margin-bottom:6px;border-radius:4px;overflow:hidden;background:light-dark(#e6effc,#20365a)}
 .mini i{position:absolute;left:0;right:0}
+#set select{display:block;width:100%;height:48px;margin-top:8px;padding:0 12px;font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--key);border-radius:10px}
+#set p{margin:12px 0 4px}
 #hits button{display:block;width:100%;text-align:left;padding:8px 4px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #hits small{display:block;font-size:14px}
@@ -115,18 +120,27 @@ dialog::backdrop{background:#0009}
   <div class="dh"><button class="arr" id="mprev" aria-label="지난달">‹</button><b id="mon"></b><button class="arr" id="mnext" aria-label="다음 달">›</button><button id="close">닫기</button></div>
   <div class="db"><input id="find" type="search" autocomplete="off" placeholder="지난 블럭 찾기" aria-label="지난 블럭 찾기"><div id="cal"></div><div id="hits" hidden></div><div class="tools"><button class="line" id="backup">백업 저장</button><button class="line" id="restore">백업 불러오기</button><button class="line" id="save">글로 저장</button></div><input id="file" type="file" accept=".json,application/json" hidden></div>
 </dialog>
+<dialog id="set" aria-label="설정">
+  <div class="dh"><b style="text-align:left;padding-left:8px">설정</b><button id="setx">닫기</button></div>
+  <div class="db"><label for="from" style="font-weight:600">하루가 시작되는 시간</label><select id="from"></select><p id="span"></p></div>
+</dialog>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 
 <script>
 {
 const $=i=>document.getElementById(i), app=$('app'), grid=$('grid');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const COL=['#ff7a66','#5fd3ae','#6cb4ff','#ffa3cd','#ffffff','#c0aeff'];
+const COL=['#2f6fcc','#a3c8f6','#17427f','#5f9be8','#c4dbf9','#0f6aa8'], TXT=['#fff','#0d2547','#fff','#0d2547','#0d2547','#fff'];
+const paint=c=>`--c:${COL[c]||COL[0]};--t:${TXT[c]||TXT[0]}`;
+const FROM='block-diary-start';let from=6;
+try{const v=localStorage.getItem(FROM);if(/^\d+$/.test(v)&&+v<=12)from=+v}catch(e){}
+/* b.s는 그 날짜 0시부터 센 분. 하루는 S()부터 S()+1440까지라서 자정을 넘으면 1440보다 커진다 */
+const S=()=>from*60, fin=b=>Math.min(b.s+b.d,S()+1440);
 const p2=n=>String(n).padStart(2,'0'), key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const toD=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
 const shift=(k,n)=>{const d=toD(k);d.setDate(d.getDate()+n);return key(d)};
-const today=()=>key(new Date()), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), snap=t=>Math.round(t/15)*15;
-const hm=t=>p2(Math.floor(t/60))+':'+p2(t%60);
+const today=()=>{const d=new Date();d.setHours(d.getHours()-from);return key(d)}, clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), snap=t=>Math.round(t/15)*15;
+const hm=t=>(t%=1440,p2(Math.floor(t/60))+':'+p2(t%60));
 const span=m=>(m>=60?Math.floor(m/60)+'시간':'')+(m%60?(m>=60?' ':'')+m%60+'분':'');
 const WD='일월화수목금토', MIN=30;
 
@@ -134,18 +148,35 @@ let days={}, day=today(), sel=null, g=null, month=null;
 const dirty=new Set();
 const cur=()=>days[day]||[], find=id=>cur().find(b=>b.id===id), placed=b=>b.s!=null;
 
-for(const h of [0,1]) $('d'+h).insertAdjacentHTML('beforeend',Array.from({length:12},(_,i)=>`<i style="top:${i/12*100}%">${h*12+i}</i>`).join(''));
 const sky=[...document.querySelectorAll('.sky')];
+
+function axis(){
+  for(const h of [0,1]){
+    const el=$('d'+h),a=from+h*12;el.querySelectorAll('i').forEach(i=>i.remove());
+    el.insertAdjacentHTML('beforeend',Array.from({length:12},(_,i)=>`<i style="top:${i/12*100}%">${(a+i)%24}</i>`).join(''));
+    el.previousElementSibling.textContent=`${a}시–${h&&from?'다음 날 ':''}${h?(from||24):a+12}시`;
+  }
+}
+/* 하루 시작에 맞춰 블럭이 속할 날짜를 다시 정한다. 실제 시각은 바뀌지 않는다 */
+function rebin(src){
+  const o={};
+  for(const k in src)for(const b of src[k]){
+    let q=k;
+    if(placed(b)){while(b.s<S()){b.s+=1440;q=shift(q,-1)}while(b.s>=S()+1440){b.s-=1440;q=shift(q,1)}}
+    (o[q]||(o[q]=[])).push(b);
+  }
+  return o;
+}
 
 /* 저장 */
 function status(t){$('stat').textContent=t;$('retry').hidden=t!=='저장 안 됨'}
 const KEY='block-diary-v1';
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');days=clean(v)}catch(e){days={}}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');days=rebin(clean(v))}catch(e){days={}}}
 function clean(v){ /* 저장된 값이나 백업 파일에서 제대로 된 블럭만 고른다 */
   const o={},int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
   for(const k of Object.keys(v||{})){
     if(!/^\d{4}-\d\d-\d\d$/.test(k)||!Array.isArray(v[k]))continue;
-    const bs=v[k].filter(b=>b&&typeof b.name==='string'&&b.id).map(b=>{const ok=int(b.s,0,1410)&&int(b.d,MIN,1440-b.s);return{id:String(b.id),name:b.name.slice(0,40),memo:String(b.memo||'').slice(0,300),c:int(b.c,0,COL.length-1)?b.c:0,s:ok?b.s:null,d:ok?b.d:null}});
+    const bs=v[k].filter(b=>b&&typeof b.name==='string'&&b.id).map(b=>{const ok=int(b.s,0,2879)&&int(b.d,MIN,1440);return{id:String(b.id),name:b.name.slice(0,40),memo:String(b.memo||'').slice(0,300),c:int(b.c,0,COL.length-1)?b.c:0,s:ok?b.s:null,d:ok?b.d:null}});
     if(bs.length)o[k]=bs;
   }
   return o;
@@ -165,25 +196,25 @@ addEventListener('storage',e=>{if(e.key===KEY&&!dirty.size&&!g){load();if(sel&&!
 /* 그리기 */
 function draw(){
   const d=toD(day),t=today(),bs=cur();
-  $('date').textContent=`${d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'년 ':''}${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`;
-  const m=bs.filter(placed).reduce((a,b)=>a+b.d,0);
+  $('date').textContent=`${d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'. ':''}${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+  const m=bs.filter(placed).reduce((a,b)=>a+fin(b)-b.s,0);
   $('sum').textContent=m?span(m)+' 채움':'';
   $('today').hidden=day===t;
   const tr=bs.filter(b=>!placed(b));
-  $('tray').innerHTML=tr.length?tr.map(b=>`<button class="blk" data-b="${esc(b.id)}" style="--c:${COL[b.c]||COL[0]}${g&&g.id===b.id&&g.moved?';opacity:.35':''}">${esc(b.name)}</button>`).join(''):`<p>${m?'더 한 일이 있으면 적어 보세요.':'적으면 여기에 블럭이 생겨요.'}</p>`;
+  $('tray').innerHTML=tr.length?tr.map(b=>`<button class="blk" data-b="${esc(b.id)}" style="${paint(b.c)}${g&&g.id===b.id&&g.moved?';opacity:.35':''}">${esc(b.name)}</button>`).join(''):`<p>${m?'더 한 일이 있으면 적어 보세요.':'적으면 여기에 블럭이 생겨요.'}</p>`;
   sky.forEach((el,h)=>{
-    const a=h*720,z=a+720;
-    el.innerHTML=bs.filter(b=>placed(b)&&b.s<z&&b.s+b.d>a).map(b=>{
-      const s=Math.max(b.s,a),e=Math.min(b.s+b.d,z),first=s===b.s,last=e===b.s+b.d,on=sel===b.id,len=e-s;
-      return `<button class="blk${on?' on':''}${first?'':' cut-t'}${last?'':' cut-b'}" data-b="${esc(b.id)}" aria-label="${esc(b.name)} ${hm(b.s)}부터 ${hm(b.s+b.d)}까지" style="--c:${COL[b.c]||COL[0]};top:${(s-a)/7.2}%;height:${len/7.2}%"><span class="tx">${esc(b.name)}${len>=60?`<small>${hm(b.s)}–${hm(b.s+b.d)}</small>`:''}${b.memo&&len>=90?`<small>${esc(b.memo)}</small>`:''}</span>${on&&first?'<span class="h s" data-h="s"></span>':''}${on&&last?'<span class="h e" data-h="e"></span>':''}</button>`}).join('')
+    const a=S()+h*720,z=a+720;
+    el.innerHTML=(from&&1440>a&&1440<z||from===12&&h?`<div class="mid" style="top:${(1440-a)/7.2}%"><span>다음 날</span></div>`:'')+bs.filter(b=>placed(b)&&b.s<z&&fin(b)>a).map(b=>{
+      const s=Math.max(b.s,a),e=Math.min(fin(b),z),first=s===b.s,last=e===fin(b),on=sel===b.id,len=e-s;
+      return `<button class="blk${on?' on':''}${first?'':' cut-t'}${last?'':' cut-b'}" data-b="${esc(b.id)}" aria-label="${esc(b.name)} ${hm(b.s)}부터 ${hm(fin(b))}까지" style="${paint(b.c)};top:${(s-a)/7.2}%;height:${len/7.2}%"><span class="tx">${esc(b.name)}${len>=60?`<small>${hm(b.s)}–${hm(fin(b))}</small>`:''}${b.memo&&len>=90?`<small>${esc(b.memo)}</small>`:''}</span>${on&&first?'<span class="h s" data-h="s"></span>':''}${on&&last?'<span class="h e" data-h="e"></span>':''}</button>`}).join('')
       +(h===0&&!m&&tr.length&&!g?'<p id="tip">블럭을 꾹 잡고 아래로 끌어다 놓으세요</p>':'');
   });
   now();
 }
 function now(){
   $('now')?.remove();if(day!==today())return;
-  const n=new Date(),t=n.getHours()*60+n.getMinutes(),h=t<720?0:1;
-  sky[h].insertAdjacentHTML('beforeend',`<div id="now" style="top:${(t-h*720)/7.2}%"></div>`);
+  const n=new Date(),t=(n.getHours()*60+n.getMinutes()-S()+1440)%1440,h=t<720?0:1;
+  sky[h].insertAdjacentHTML('afterbegin',`<div id="now" style="top:${(t-h*720)/7.2}%"></div>`);
 }
 setInterval(()=>{if(!g)now()},60000);
 
@@ -192,7 +223,7 @@ function select(id){
   $('edit').hidden=!b;$('make').hidden=!!b;
   if(b){$('name').value=b.name;$('memo').value=b.memo||'';$('lift').hidden=!placed(b);paintColor(b)}
 }
-function paintColor(b){const s=$('color').style;s.background=COL[b.c]||COL[0];s.color='#1d2433'}
+function paintColor(b){const s=$('color').style;s.background=COL[b.c]||COL[0];s.color=TXT[b.c]||TXT[0];s.boxShadow='none'}
 function go(k,dir=0){
   select(null);day=k;draw();
   if(dir&&!matchMedia('(prefers-reduced-motion:reduce)').matches)grid.animate([{transform:`translateX(${dir*40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
@@ -205,23 +236,23 @@ function toast(msg,label,fn){
 
 /* 자리 찾기: 겹치지 않게 가장 가까운 빈칸에 맞춘다 */
 function fit(s,d,id){
-  let a=0;const gaps=[];
-  for(const b of cur().filter(b=>placed(b)&&b.id!==id).sort((x,y)=>x.s-y.s)){gaps.push([a,b.s]);a=b.s+b.d}
-  gaps.push([a,1440]);
+  let a=S();const gaps=[];
+  for(const b of cur().filter(b=>placed(b)&&b.id!==id).sort((x,y)=>x.s-y.s)){gaps.push([a,b.s]);a=fin(b)}
+  gaps.push([a,S()+1440]);
   let best=null;
   for(const[x,y]of gaps){if(y-x<MIN)continue;const dd=Math.min(d,y-x),ss=clamp(s,x,y-dd),c=Math.abs(ss-s);if(!best||c<best.c)best={s:ss,d:dd,c}}
   return best;
 }
 function resize(b,edge,t){
-  const o=cur().filter(x=>placed(x)&&x.id!==b.id),end=b.s+b.d;
-  if(edge==='s'){const lo=Math.max(0,...o.filter(x=>x.s<b.s).map(x=>x.s+x.d));b.s=clamp(t,lo,end-MIN);b.d=end-b.s}
-  else{const hi=Math.min(1440,...o.filter(x=>x.s>b.s).map(x=>x.s));b.d=clamp(t,b.s+MIN,hi)-b.s}
+  const o=cur().filter(x=>placed(x)&&x.id!==b.id),end=fin(b);
+  if(edge==='s'){const lo=Math.max(S(),...o.filter(x=>x.s<b.s).map(fin));b.s=clamp(t,lo,end-MIN);b.d=end-b.s}
+  else{const hi=Math.min(S()+1440,...o.filter(x=>x.s>b.s).map(x=>x.s));b.d=clamp(t,b.s+MIN,hi)-b.s}
 }
 function put(b,s,d){const f=fit(s,d,b.id);if(!f){toast('하루가 꽉 찼어요. 다른 블럭을 줄여 보세요.');return false}b.s=f.s;b.d=f.d;return true}
 function timeAt(x,y){
   const r=sky.map(e=>e.getBoundingClientRect());if(y<r[0].top-14)return null;
   const h=x<(r[0].right+r[1].left)/2?0:1;
-  return h*720+clamp((y-r[h].top)/r[h].height,0,1)*720;
+  return S()+h*720+clamp((y-r[h].top)/r[h].height,0,1)*720;
 }
 
 /* 끌기 */
@@ -248,8 +279,8 @@ app.addEventListener('pointermove',e=>{
     const f=t==null?null:fit(snap(t-(g.off??30)),g.d0||60,b.id);
     if(f){b.s=f.s;b.d=f.d}else b.s=null;
   }else if(t!=null)resize(b,g.kind,snap(t));
-  const gh=$('ghost');gh.hidden=false;gh.style.setProperty('--c',COL[b.c]||COL[0]);
-  gh.textContent=placed(b)?`${hm(b.s)}–${hm(b.s+b.d)} (${span(b.d)})`:b.name;
+  const gh=$('ghost');gh.hidden=false;gh.style.setProperty('--c',COL[b.c]||COL[0]);gh.style.setProperty('--t',TXT[b.c]||TXT[0]);
+  gh.textContent=placed(b)?`${hm(b.s)}–${hm(fin(b))} (${span(b.d)})`:b.name;
   gh.style.transform=`translate(${clamp(e.clientX-gh.offsetWidth/2,8,innerWidth-gh.offsetWidth-8)}px,${Math.max(4,e.clientY-84)}px)`;
   draw();
 });
@@ -285,8 +316,8 @@ app.addEventListener('click',e=>{const el=e.target.closest('[data-b]');if(el&&e.
 app.addEventListener('keydown',e=>{
   const el=e.target.closest?.('[data-b]'),n={ArrowUp:-15,ArrowDown:15}[e.key];if(!el||!n)return;
   const b=find(el.dataset.b);if(!b)return;e.preventDefault();
-  if(!placed(b))put(b,540,60);
-  else if(e.shiftKey)resize(b,'e',b.s+b.d+n);
+  if(!placed(b))put(b,540<S()?S():540,60);
+  else if(e.shiftKey)resize(b,'e',fin(b)+n);
   else{const f=fit(b.s+n,b.d,b.id);if(f){b.s=f.s;b.d=f.d}}
   changed();draw();grid.querySelector(`[data-b="${CSS.escape(b.id)}"]`)?.focus();
 });
@@ -299,7 +330,7 @@ $('form').onsubmit=e=>{
   const bs=days[day]||(days[day]=[]);
   for(const name of names){
     const same=all().find(b=>b.name===name),last=bs[bs.length-1];
-    bs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,memo:'',c:same?same.c:last?(last.c+1)%COL.length:Math.floor(Math.random()*COL.length),s:null,d:null});
+    bs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,memo:'',c:same?same.c:last?(last.c+1)%COL.length:0,s:null,d:null});
   }
   $('what').value='';changed();draw();$('tray').scrollLeft=1e5;
 };
@@ -321,6 +352,18 @@ $('del').onclick=()=>{
 };
 $('prev').onclick=()=>go(shift(day,-1),-1);$('next').onclick=()=>go(shift(day,1),1);$('today').onclick=()=>go(today());
 
+/* 설정 */
+$('from').innerHTML=Array.from({length:13},(_,i)=>`<option value="${i}">${i===0?'밤 12시 (자정)':i===12?'낮 12시':'오전 '+i+'시'}</option>`).join('');
+function setText(){$('from').value=from;$('span').textContent=from?`하루를 ${from}시부터 다음 날 ${from}시까지로 봐요. 새벽 ${from}시 전에 열면 전날 페이지가 나와요.`.replace('새벽 12시','낮 12시'):'하루를 0시부터 24시까지로 봐요.'}
+$('setb').onclick=()=>{select(null);draw();setText();$('set').showModal()};
+$('setx').onclick=()=>$('set').close();$('set').onclick=e=>{if(e.target===$('set'))$('set').close()};
+$('from').onchange=()=>{
+  const was=day===today();from=+$('from').value;
+  try{localStorage.setItem(FROM,from)}catch(e){}
+  days=rebin(days);status(push()?'저장됨':'저장 안 됨');if(was)day=today();
+  axis();setText();draw();
+};
+
 /* 달력 */
 function cal(){
   const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate(),q=$('find').value.trim().toLowerCase();
@@ -330,10 +373,10 @@ function cal(){
     $('hits').innerHTML=r.length?r.slice(0,100).map(([k,b])=>{const d=toD(k);return `<button data-k="${esc(k)}"><b>${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</b><small>${b.map(x=>esc(x.name+(x.memo?': '+x.memo:''))).join(', ')}</small></button>`}).join(''):'<p>찾는 블럭이 없어요.</p>';return;
   }
   let h=[...WD].map(w=>`<span>${w}</span>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
-  for(let i=1;i<=n;i++){const k=key(new Date(y,m,i));h+=`<button data-k="${k}" class="${k===day?'on ':''}${k===today()?'t':''}" aria-label="${m+1}월 ${i}일">${i}<span class="mini">${(days[k]||[]).filter(placed).map(b=>`<i style="background:${COL[b.c]||COL[0]};top:${b.s/14.4}%;height:${b.d/14.4}%"></i>`).join('')}</span></button>`}
+  for(let i=1;i<=n;i++){const k=key(new Date(y,m,i));h+=`<button data-k="${k}" class="${k===day?'on ':''}${k===today()?'t':''}" aria-label="${m+1}월 ${i}일">${i}<span class="mini">${(days[k]||[]).filter(placed).map(b=>`<i style="background:${COL[b.c]||COL[0]};top:${(b.s-S())/14.4}%;height:${(fin(b)-b.s)/14.4}%"></i>`).join('')}</span></button>`}
   $('cal').innerHTML=h;
 }
-$('date').onclick=()=>{month=toD(day);month.setDate(1);$('find').value='';cal();$('dlg').showModal();$('close').focus()};
+$('calb').onclick=$('date').onclick=()=>{month=toD(day);month.setDate(1);$('find').value='';cal();$('dlg').showModal();$('close').focus()};
 $('mprev').onclick=()=>{month.setMonth(month.getMonth()-1);$('find').value='';cal()};
 $('mnext').onclick=()=>{month.setMonth(month.getMonth()+1);$('find').value='';cal()};
 $('find').oninput=cal;$('close').onclick=()=>$('dlg').close();
@@ -343,7 +386,7 @@ $('backup').onclick=()=>file(`블럭일기-백업-${today()}.json`,JSON.stringif
 $('restore').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
   const f=$('file').files[0];$('file').value='';if(!f)return;
-  let v;try{v=clean(JSON.parse(await f.text()))}catch(e){v={}}
+  let v;try{v=rebin(clean(JSON.parse(await f.text())))}catch(e){v={}}
   $('dlg').close();
   if(!Object.keys(v).length){toast('블럭 일기 백업 파일이 아니에요.');return}
   const add=Object.keys(v).filter(k=>!days[k]?.length);
@@ -351,14 +394,14 @@ $('file').onchange=async()=>{
   const ok=push();draw();toast(!ok?'저장 공간에 쓰지 못했어요.':add.length?`${add.length}일 치 일기를 불러왔어요.`:'이미 다 있는 일기예요.');
 };
 $('save').onclick=()=>{
-  const txt=Object.keys(days).sort().filter(k=>days[k].length).map(k=>k+' '+WD[toD(k).getDay()]+'요일\n'+[...days[k]].sort((a,b)=>(a.s??9999)-(b.s??9999)).map(b=>`${placed(b)?hm(b.s)+'-'+hm(b.s+b.d):'시간 없음'}  ${b.name}${b.memo?' / '+b.memo:''}`).join('\n')).join('\n\n');
+  const txt=Object.keys(days).sort().filter(k=>days[k].length).map(k=>k+' '+WD[toD(k).getDay()]+'요일\n'+[...days[k]].sort((a,b)=>(a.s??9999)-(b.s??9999)).map(b=>`${placed(b)?(b.s>=1440?'다음 날 ':'')+hm(b.s)+'-'+hm(fin(b)):'시간 없음'}  ${b.name}${b.memo?' / '+b.memo:''}`).join('\n')).join('\n\n');
   if(!txt){$('dlg').close();toast('아직 저장할 일기가 없어요.');return}
   file('블럭일기.txt',txt,'text/plain')
 };
 
 load();status(push()?'저장됨':'저장 안 됨');
 navigator.storage?.persist?.();
-if(new Date().getHours()<5){day=shift(today(),-1);toast('새벽이라 어제 페이지를 열었어요.','오늘로',()=>go(today()))}
+axis();
 draw();
 }
 </script>
